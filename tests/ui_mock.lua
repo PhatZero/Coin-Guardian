@@ -146,7 +146,7 @@ assert(CG.UI.detailsSection:IsShown() and not CG.UI.undercutSection:IsShown(),
 assert(list.points[3][5] == 208, "Details should reserve exactly 208px")
 CG.UI.slider:SetValue(100)
 assert(CG.db.minimumProfit == 100, "Slider should change saved target")
-assert(CG.UI.status.text:find("BELOW YOUR 100%% TARGET"), "Expected below-target state")
+assert(CG.UI.status.text:find("BELOW 100%% TARGET"), "Expected below-target state")
 CG.UI.reset.scripts.OnClick()
 assert(CG.db.minimumProfit == 50, "Reset should restore 50%")
 
