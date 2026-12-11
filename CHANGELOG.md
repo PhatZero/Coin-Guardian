@@ -67,3 +67,16 @@ No public GitHub release or CurseForge publication.
 - Expanded UI and copper-math mocks for price selection, safe posting limits, manual overrides and controls.
 
 Not published to CurseForge or GitHub Releases; **local QA only**.
+
+## 0.1.5-alpha (local QA only)
+
+- Redesigned the Auction House Sell-tab addon to use a **76px compact summary** by default, rather than a 180px permanent block.
+- The main strip retains the recommendation, net proceeds, profit/loss versus vendor, 50% target, and auto-undercut on/off indicator.
+- Added exclusive inline **Breakdown** and **Undercut** views instead of stacking both sections.
+- Breakdown is 200px and includes every original profit metric, deposit and saved margin slider.
+- Undercut is 206px and keeps auto-toggle, precise gold/silver/copper entry, quick slider, and Apply Price.
+- Results list is resized only for the selected mode and returns to its original layout when the addon hides or the Auction House closes.
+- Existing users' previous expanded footer settings are migrated once to the new compact view; subsequent view choice is preserved after /reload.
+- Added mock tests for heights, default mode, exclusive panels, warnings, migration and restored anchors.
+
+Local QA only; no GitHub release or CurseForge publication.
