@@ -89,3 +89,11 @@ An **optional** undercut tool is embedded in the AH Sell tab. The initial settin
 **Rules:** Candidate unit buyout = market unit buyout - exact undercut amount; round **down to whole silver** if `C_AuctionHouse.SupportsCopperValues()` is false. Reject nonpositive prices; evaluate the total quantity with `Pricing.Evaluate`, and apply only if the net after AH commission meets the vendor-profit threshold. Reject buyout prices less than/equal to the player's existing nonzero starting bid. Change only the native `sell.PriceInput:SetAmount(candidate)`, not the Post button. Preserve manually changed prices after any automatic fill. Only an explicit Apply Price click is allowed to override a manual price.
 
 **QA:** Test live current market data, no results, bid-only auctions, item level and suffix selection, commodities, unit-price rounding, manual overrides, saved input settings, slider / direct inputs, exact-vendor-profits, and changes to the 50% default threshold. In-game verification remains required.
+
+## Premium compact Sell-tab layout (0.1.5-alpha)
+
+**Complaint addressed:** the Sell tab lost too much native listing space when the footer occupied 180px to 313px. The standard footer is now 76px and provides meaningful net-profit information even while collapsed. The two inline detail views are exclusive: `details` (200px) and `undercut` (206px). Toggle either button to collapse, or switch directly between them. All original economic computations and exact undercut controls remain available without extra pop-out windows.
+
+The mode is stored in `CoinGuardianDB.panelMode`, and a one-time `compactLayoutVersion=1` migration resets the previous `undercutExpanded` layout to compact. Editing the native sell UI never alters protected posting calls. Persist and restore Blizzard's original result-list anchors on mode changes, closing the auctioneer, switching away from Sell, or disabling Coin Guardian.
+
+**QA:** Verify small/large UI scales, no native Sell button obstruction, result list behavior, 76/200/206px heights, ability to enter 1 copper, saved mode, and cross-addon compatibility.
