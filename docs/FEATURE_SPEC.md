@@ -79,3 +79,13 @@ The profit breakdown and slider are never shown in a separate window, including 
 EllesmereUIMinimap collects named button children of `Minimap`, hides grouped buttons, and reparents the buttons into its flyout. It also positions ungrouped buttons on a managed row. Coin Guardian must yield ownership when the active Ellesmere minimap module is detected. Position only once when first creating the icon, then never force its anchor or call `SetShown` repeatedly. Do not call the minimap drag updater if a flyout has changed the button's parent or Ellesmere is active. Respect explicit Coin Guardian show/hide preferences, but only on preference transitions. Verify that button collectors can identify `button.icon`.
 
 Native rim dragging remains supported only when no competing manager owns the minimap button. In-game UI verification with EllesmereUI remains required before considering this compatibility issue closed.
+
+## Configurable buyout undercut (0.1.4-alpha)
+
+An **optional** undercut tool is embedded in the AH Sell tab. The initial setting is **off**; default offset is 1 silver per unit. Configure with an exact gold/silver/copper input (up to 9999g 99s 99c) or a convenience slider covering 0–1g in 1s steps. Save `autoUndercutEnabled`, `undercutAmount`, and `undercutExpanded` in `CoinGuardianDB`. All existing vendor-profit settings and minimap behaviors are preserved.
+
+**Data source:** For commodities, `C_AuctionHouse.GetCommoditySearchResultInfo(itemID, 1).unitPrice` from the current native Sell results; for ordinary items, the native `ItemSellFrame:GetBestEntry().buyoutAmount` (uses Blizzard's own matching rules). Use no stale caches. Absent data, a virtual row, or missing buyout means no auto-fill.
+
+**Rules:** Candidate unit buyout = market unit buyout - exact undercut amount; round **down to whole silver** if `C_AuctionHouse.SupportsCopperValues()` is false. Reject nonpositive prices; evaluate the total quantity with `Pricing.Evaluate`, and apply only if the net after AH commission meets the vendor-profit threshold. Reject buyout prices less than/equal to the player's existing nonzero starting bid. Change only the native `sell.PriceInput:SetAmount(candidate)`, not the Post button. Preserve manually changed prices after any automatic fill. Only an explicit Apply Price click is allowed to override a manual price.
+
+**QA:** Test live current market data, no results, bid-only auctions, item level and suffix selection, commodities, unit-price rounding, manual overrides, saved input settings, slider / direct inputs, exact-vendor-profits, and changes to the 50% default threshold. In-game verification remains required.
