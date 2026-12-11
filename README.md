@@ -82,3 +82,13 @@ Without an active EllesmereUI minimap manager, Coin Guardian keeps its normal go
 The existing `/cg minimap show`, `hide`, and `reset` commands still work; `reset` changes Coin Guardian's standalone position and will not override EllesmereUI's managed row or flyout. The profit calculator remains inside the Auction House **Sell tab**.
 
 **Local QA:** Test entering the world, opening/closing EllesmereUI's addon flyout, navigating the AH, dragging in standalone mode, reloading, and disabling EllesmereUI's minimap module.
+
+## 0.1.4-alpha: Safe custom undercut in the Sell tab
+
+Open the normal Auction House **Sell** tab and click **Undercut options** in Coin Guardian's existing footer. This expands a built-in (not floating) panel. Enable **Auto undercut lowest matching listing** to have Coin Guardian fill the buyout/unit-price input for you; the default is **off**. The **Apply Price** button can perform a one-time safe fill even when auto is disabled.
+
+Adjust the undercut using either a **quick slider (0 to 1g in 1s steps)** or exact gold/silver/copper entry (for example `0g 0s 1c`). The amount and enabled state are saved. When a current matching competitor buyout is available, Coin Guardian suggests `competitor price - undercut amount` **per item**, for both commodities and regular item listings.
+
+**Safety:** The addon refuses to auto-fill a price that would fail your minimum vendor-profit requirement after the 5% AH commission. It also refuses missing/unreliable price data, 0-vendor-value items without a calculable profit margin, invalid bid/buyout combinations, and combat. If you manually edit a price, Coin Guardian does not overwrite it unless you explicitly click Apply Price. Coin Guardian never clicks **Post**. The current lowest listing can include your own auctions, particularly for commodities, and may change while you post.
+
+For local QA, test setting an undercut of 1c and 1s, changing selected items, editing buyouts manually, switching between regular items/commodities, and expanding/collapsing the section. No public release has been made.

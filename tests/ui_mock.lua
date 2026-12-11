@@ -14,6 +14,14 @@ local function Widget(name, parent)
     function obj:SetColorTexture(...) end
     function obj:SetTexture(...) end
     function obj:SetText(value) self.text = value end
+    function obj:GetText() return self.text end
+    function obj:SetChecked(value) self.checked = value end
+    function obj:GetChecked() return self.checked end
+    function obj:SetAutoFocus(...) end
+    function obj:SetNumeric(...) end
+    function obj:SetMaxLetters(...) end
+    function obj:HasFocus() return self.focused or false end
+    function obj:ClearFocus() self.focused = false end
     function obj:SetTextColor(...) end
     function obj:SetJustifyH(...) end
     function obj:SetWordWrap(...) end
@@ -67,9 +75,11 @@ AuctionHouseFrame = house
 
 local item = { IsValid = function() return true end }
 local price = 20000
+local marketPrice = 20000
 local q = 1
 C_Item = {
     GetItemLink = function() return "|Hitem:1|h[Sample Item]|h" end,
+    GetItemID = function() return 1 end,
     GetItemInfo = function()
         return "Sample Item", "link", 1, 1, 1, "Trade Goods", "Cloth", 20, "", 0, 10000
     end,
@@ -78,15 +88,26 @@ function commodity:GetItem() return item end
 function commodity:GetQuantity() return q end
 function commodity:GetUnitPrice() return price end
 function commodity:GetDepositAmount() return 1234 end
+function commodity:GetDefaultPrice() return 20000 end
+commodity.PriceInput = {SetAmount = function(_, value) price = value end}
+C_AuctionHouse = {
+    SupportsCopperValues = function() return true end,
+    GetCommoditySearchResultInfo = function() return {unitPrice = marketPrice} end,
+}
 function regular:GetItem() return item end
 function regular:GetQuantity() return q end
 function regular:GetPrice() return 0, price end
 function regular:GetDepositAmount() return 2345 end
+function regular:GetBestEntry() return {buyoutAmount = marketPrice} end
+function regular:GetDefaultPrice() return 20000 end
+regular.PriceInput = {SetAmount = function(_, value) price = value end}
 
 assert(loadfile("addon/Pricing.lua"))("CoinGuardian", CG)
 assert(loadfile("addon/Auction.lua"))("CoinGuardian", CG)
+assert(loadfile("addon/Undercut.lua"))("CoinGuardian", CG)
 assert(loadfile("addon/UI.lua"))("CoinGuardian", CG)
 CG.db = { enabled = true, minimumProfit = 50 }
+CG.Undercut.InitDatabase()
 function CG.GetMargin() return CG.Pricing.NormalizeMargin(CG.db.minimumProfit) end
 function CG.SetMargin(p) CG.db.minimumProfit = CG.Pricing.NormalizeMargin(p); CG.UI.Refresh(true) end
 
@@ -113,6 +134,36 @@ assert(CG.db.minimumProfit == 100, "Slider should change saved target")
 assert(CG.UI.status.text:find("BELOW YOUR 100%% TARGET"), "Expected below-target state")
 CG.UI.reset.scripts.OnClick()
 assert(CG.db.minimumProfit == 50, "Reset should restore 50%")
+
+-- UnderCut options expand INSIDE the native Sell tab, never a pop-out.
+assert(not CG.UI.undercutSection:IsShown(), "Undercut settings must initially be compact")
+CG.UI.undercutToggle.scripts.OnClick()
+assert(CG.db.undercutExpanded, "Expander should save state")
+assert(createdFooter.height == 313, "Expanded footer must reserve internal space")
+assert(list.points[3][5] == 321, "Results must move up without overlap")
+assert(CG.UI.undercutSection:IsShown(), "Native AH child settings should be visible")
+local money = CG.UI.undercutCoins
+money.gold:SetText("0")
+money.silver:SetText("2")
+money.copper:SetText("5")
+money.copper.scripts.OnEnterPressed(money.copper)
+assert(CG.db.undercutAmount == 205, "Exact gold/silver/copper input should save")
+assert(CG.UI.undercutSlider:GetValue() == 205, "Slider should reflect direct input")
+CG.UI.undercutAuto:SetChecked(true)
+CG.UI.undercutAuto.scripts.OnClick(CG.UI.undercutAuto)
+assert(CG.db.autoUndercutEnabled, "Automatic prefilling must be opt-in")
+assert(price == 19795, "Auto undercut must change only native per-unit price")
+assert(CG.UI.rows.net.text == CG.Pricing.CoinText(18806), "Summary must update after auto-price")
+CG.UI.undercutApply.scripts.OnClick()
+assert(price == 19795, "Explicit Apply must not raise price unexpectedly")
+
+-- Restore default compact mode and disable auto-prefilling before old checks.
+CG.UI.undercutAuto:SetChecked(false)
+CG.UI.undercutAuto.scripts.OnClick(CG.UI.undercutAuto)
+CG.UI.undercutToggle.scripts.OnClick()
+assert(not CG.db.undercutExpanded and createdFooter.height == 180)
+assert(list.points[3][5] == 188, "Collapsing must give native result list its space back")
+price = 20000
 CG.db.enabled = false
 CG.UI.Refresh(true)
 assert(not createdFooter:IsShown(), "Disabled footer should hide")

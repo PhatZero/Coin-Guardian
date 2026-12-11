@@ -54,3 +54,16 @@ No public GitHub release or CurseForge publication.
 - Added regression tests for flyout reparenting, ungrouped buttons, manager activation, repeat visibility calls, explicit hide/show, and minimap resizing.
 
 **Local testing only.** No GitHub release or CurseForge upload.
+
+## 0.1.4-alpha (local QA only)
+
+- Added an expandable **Undercut options** section inside the existing Auction House Sell tab.
+- Optionally auto-fills the native buyout/unit price from the **lowest matching visible competitor listing**, minus a configurable amount.
+- Added **0–1g quick slider in 1s increments** and precise **gold/silver/copper input** (including 1c).
+- Added **Apply Price** for one-click manual prefilling even when automatic mode is off.
+- Added a safety check against the configured post-cut vendor-profit target; prices that would fall below the target are **not applied**.
+- Preserves manually entered prices, respects auction bid constraints, and never posts auctions automatically.
+- Handles absent live results and servers that do not support copper listing prices; settings persist across /reload.
+- Expanded UI and copper-math mocks for price selection, safe posting limits, manual overrides and controls.
+
+Not published to CurseForge or GitHub Releases; **local QA only**.
