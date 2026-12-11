@@ -129,7 +129,7 @@ assert(not CG.UI.detailsSection:IsShown(), "Full breakdown should start hidden")
 assert(not CG.UI.undercutSection:IsShown(), "Undercut controls should start hidden")
 assert(CG.UI.summary.text:find("Net 1g 90s 00c", 1, true),
     "Compact row must keep net proceeds visible")
-assert(CG.UI.status.text:find("SELL ON AH"), "Expected sell recommendation")
+assert(CG.UI.status.text:find("AH OK"), "Expected compact sell recommendation")
 assert(CG.UI.rows.net.text == "1g 90s 00c", "Expected net after 5% cut")
 
 price = 9000
