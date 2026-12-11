@@ -106,7 +106,7 @@ local function makeFooter(house)
     panel:SetHeight(UI.FooterHeight())
     panel:SetPoint("BOTTOMLEFT", house.ItemSellFrame, "BOTTOMRIGHT", 1, 0)
     panel:SetPoint("RIGHT", house, "RIGHT", -5, 0)
-    background(panel, 0, 0, 405, 313, { 0.05, 0.05, 0.04, 0.94 })
+    UI.panelBackground = background(panel, 0, 0, 405, UI.FooterHeight(), { 0.05, 0.05, 0.04, 0.94 })
     background(panel, 1, -1, 403, 2, { 0.68, 0.48, 0.18, 1 })
 
     local header = label(panel, "COIN GUARDIAN  |  SELL PROFIT", 12, -7, 235, "LEFT", "GameFontNormal")
@@ -313,6 +313,38 @@ function UI.Refresh(force)
     end
 
     local panel = makeFooter(house)
+    local height = UI.FooterHeight()
+    panel:SetHeight(height)
+    UI.panelBackground:SetSize(405, height)
+    if CG.db.undercutExpanded then
+        UI.undercutSection:Show()
+    else
+        UI.undercutSection:Hide()
+    end
+    UI.undercutToggle:SetText(CG.db.autoUndercutEnabled and "UNDERCUT ON" or "Undercut options")
+    UI.undercutAuto:SetChecked(CG.db.autoUndercutEnabled and true or false)
+
+    -- Keep exact copper amount in the coin inputs. Never change boxes while
+    -- a player is typing; commit when they leave the input or press Enter.
+    local coins = UI.undercutCoins
+    local locked = false
+    for _, box in pairs(coins) do
+        if box.HasFocus and box:HasFocus() then locked = true end
+    end
+    if not locked then
+        local g, silver, c = Undercut.ToCoins(CG.db.undercutAmount)
+        UI.changingCoins = true
+        coins.gold:SetText(tostring(g))
+        coins.silver:SetText(tostring(silver))
+        coins.copper:SetText(tostring(c))
+        UI.changingCoins = false
+    end
+    if UI.undercutSlider:GetValue() ~= CG.db.undercutAmount then
+        UI.changingAmountSlider = true
+        UI.undercutSlider:SetValue(CG.db.undercutAmount)
+        UI.changingAmountSlider = false
+    end
+
     if not dock(house) then
         -- Avoid drawing over auctions if Blizzard's list structure changed.
         panel:Hide()
@@ -331,12 +363,56 @@ function UI.Refresh(force)
         UI.marginValue:SetText(target .. "%")
     end
     local context, state = CG.Auction.GetContext()
+    local market, marketReason, suggestion, autoOutcome
+    if context and not context.empty then
+        market, marketReason = Undercut.GetMarketPrice(context)
+        if market then
+            local canCopper = not C_AuctionHouse or
+                type(C_AuctionHouse.SupportsCopperValues) ~= "function" or
+                C_AuctionHouse.SupportsCopperValues() ~= false
+            suggestion = Undercut.Suggest(market, CG.db.undercutAmount,
+                context.vendorEach, context.quantity, target, canCopper and 1 or 100)
+        end
+        if CG.db.autoUndercutEnabled then
+            autoOutcome = Undercut.TryApply(context, false)
+        end
+    else
+        Undercut.Reset()
+    end
+
+    if UI.undercutMessage then
+        local message, shade
+        if UI.coinInputError then
+            message, shade = UI.coinInputError, red
+        elseif UI.undercutFeedback then
+            message = UI.undercutFeedback.message
+            shade = UI.undercutFeedback.state == "applied" and green or amber
+        elseif autoOutcome then
+            message = autoOutcome.message
+            shade = autoOutcome.state == "applied" and green or amber
+        elseif suggestion and suggestion.state == "ready" then
+            message = "Lowest: " .. Pricing.CoinText(market) ..
+                "  |  Target: " .. Pricing.CoinText(suggestion.price) .. " each"
+            shade = pale
+        elseif suggestion then
+            message, shade = suggestion.message, amber
+        else
+            message, shade = marketReason or "Choose an item to see market prices.", amber
+        end
+        UI.undercutMessage:SetText(message or "")
+        color(UI.undercutMessage, shade or pale)
+        UI.undercutFeedback = nil
+    end
+
     local fingerprint
     if context and not context.empty then
         fingerprint = table.concat({ tostring(context.item), tostring(context.name), tostring(context.vendorEach),
-            tostring(context.quantity), tostring(context.priceEach), tostring(context.deposit), tostring(target) }, "|")
+            tostring(context.quantity), tostring(context.priceEach), tostring(context.deposit),
+            tostring(target), tostring(market), tostring(CG.db.undercutAmount),
+            tostring(CG.db.autoUndercutEnabled), tostring(CG.db.undercutExpanded) }, "|")
     else
-        fingerprint = tostring(state) .. "|" .. tostring(target)
+        fingerprint = tostring(state) .. "|" .. tostring(target) .. "|" ..
+            tostring(CG.db.undercutAmount) .. "|" .. tostring(CG.db.undercutExpanded)
     end
     if not force and fingerprint == UI.lastFingerprint then return end
     UI.lastFingerprint = fingerprint
