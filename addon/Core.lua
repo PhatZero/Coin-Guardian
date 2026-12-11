@@ -1,5 +1,5 @@
 local addonName, CG = ...
-CG.version = "0.1.4-alpha"
+CG.version = "0.1.5-alpha"
 CG.defaultMargin = 50
 CG.manualOpen = false
 
