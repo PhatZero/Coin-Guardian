@@ -1,5 +1,5 @@
 local addonName, CG = ...
-CG.version = "0.1.3-alpha"
+CG.version = "0.1.4-alpha"
 CG.defaultMargin = 50
 CG.manualOpen = false
 
@@ -94,9 +94,11 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
         CG.db = CoinGuardianDB
         if CG.db.enabled == nil then CG.db.enabled = true end
         CG.db.minimumProfit = CG.Pricing.NormalizeMargin(CG.db.minimumProfit)
+        if CG.Undercut then CG.Undercut.InitDatabase() end
         if CG.Minimap then CG.Minimap.Create() end
         Say("Local QA " .. CG.version .. " loaded. Visit an auctioneer or use /cg.")
     elseif event == "AUCTION_HOUSE_CLOSED" then
+        if CG.Undercut then CG.Undercut.Reset() end
         if CG.UI then CG.UI.Refresh(true) end
     elseif event == "AUCTION_HOUSE_SHOW" then
         if CG.UI then CG.UI.Refresh(true) end
