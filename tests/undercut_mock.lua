@@ -11,7 +11,14 @@ end
 U.InitDatabase()
 eq(CG.db.autoUndercutEnabled, false, "safe default off")
 eq(CG.db.undercutAmount, 100, "1 silver default")
-eq(CG.db.undercutExpanded, false, "compact default")
+eq(CG.db.panelMode, "compact", "new compact default")
+eq(CG.db.compactLayoutVersion, 1, "migration marker")
+CG.db.panelMode = "undercut"
+U.InitDatabase()
+eq(CG.db.panelMode, "undercut", "saved mode should persist across reloads")
+CG.db.compactLayoutVersion = nil
+U.InitDatabase()
+eq(CG.db.panelMode, "compact", "old expanded layout should migrate to compact once")
 eq(U.FromCoins(1, 2, 3), 10203)
 eq(U.FromCoins(0, 0, 1), 1)
 eq(U.FromCoins(0, 100, 0), nil, "invalid silver")
