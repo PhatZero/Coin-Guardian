@@ -92,3 +92,11 @@ Adjust the undercut using either a **quick slider (0 to 1g in 1s steps)** or exa
 **Safety:** The addon refuses to auto-fill a price that would fail your minimum vendor-profit requirement after the 5% AH commission. It also refuses missing/unreliable price data, 0-vendor-value items without a calculable profit margin, invalid bid/buyout combinations, and combat. If you manually edit a price, Coin Guardian does not overwrite it unless you explicitly click Apply Price. Coin Guardian never clicks **Post**. The current lowest listing can include your own auctions, particularly for commodities, and may change while you post.
 
 For local QA, test setting an undercut of 1c and 1s, changing selected items, editing buyouts manually, switching between regular items/commodities, and expanding/collapsing the section. No public release has been made.
+
+## 0.1.5-alpha: compact Sell-tab layout
+
+The Coin Guardian footer now defaults to a **76px-high** summary inside the Auction House Sell tab. It always displays the price recommendation, net AH proceeds, vendor-relative profit/loss, current profit target and undercut auto on/off status.
+
+The **Breakdown** button opens the 200px inline view for detailed vendor comparison and margin slider; **Undercut** opens a separate 206px inline view for exact gold/silver/copper undercut, quick slider, auto-undercut toggle, and Apply Price. Selecting the active button again collapses to the 76px strip. The two expanded views never stack and do not open a separate window.
+
+Coin Guardian remembers your chosen view after /reload; earlier 0.1.4 expanded settings migrate once to compact. The native auction results regain their height whenever you close the expanded view. No protected Post actions are changed. Local QA: test compact mode, both views, switching and collapsing, price update, manual override, and minimap behavior with EllesmereUI.
