@@ -37,7 +37,15 @@ function U.InitDatabase()
     if CG.db.autoUndercutEnabled == nil then CG.db.autoUndercutEnabled = false end
     if CG.db.undercutAmount == nil then CG.db.undercutAmount = 100 end -- 1 silver
     CG.db.undercutAmount = U.NormalizeAmount(CG.db.undercutAmount)
-    if CG.db.undercutExpanded == nil then CG.db.undercutExpanded = false end
+    -- One-time migration from the 313px expanded Sell footer.
+    -- Old users now start compact; newer selections persist across reloads.
+    if CG.db.compactLayoutVersion ~= 1 then
+        CG.db.panelMode = "compact"
+        CG.db.compactLayoutVersion = 1
+    elseif CG.db.panelMode ~= "compact" and CG.db.panelMode ~= "details"
+        and CG.db.panelMode ~= "undercut" then
+        CG.db.panelMode = "compact"
+    end
 end
 
 local function safe(method, ...)
