@@ -37,6 +37,7 @@ local function Widget(name, parent)
     end
     function obj:Show() self.visible = true end
     function obj:Hide() self.visible = false end
+    function obj:SetShown(value) self.visible = value and true or false end
     function obj:IsShown() return self.visible end
     function obj:MarkDirty() self.markedDirty = true end
     return obj
@@ -119,29 +120,43 @@ commodity:Show()
 CG.UI.Refresh(true)
 assert(createdFooter == CG.UI.panel, "Should construct embedded footer")
 assert(createdFooter.parent == house, "Footer must be a CHILD OF AuctionHouseFrame")
-assert(createdFooter.height == 180, "Expected compact 180px footer")
+assert(createdFooter.height == 76, "Compact footer must use only 76px")
 assert(createdFooter:IsShown(), "Should show on the active Sell tab")
-assert(list:GetNumPoints() == 3 and list.points[3][5] == 188, "Native results list must shrink to reserve footer")
+assert(list:GetNumPoints() == 3 and list.points[3][5] == 84,
+    "Compact footer should preserve most native listing height")
+assert(CG.db.panelMode == "compact", "Default mode should be compact")
+assert(not CG.UI.detailsSection:IsShown(), "Full breakdown should start hidden")
+assert(not CG.UI.undercutSection:IsShown(), "Undercut controls should start hidden")
+assert(CG.UI.summary.text:find("Net 1g 90s 00c", 1, true),
+    "Compact row must keep net proceeds visible")
 assert(CG.UI.status.text:find("SELL ON AH"), "Expected sell recommendation")
 assert(CG.UI.rows.net.text == "1g 90s 00c", "Expected net after 5% cut")
 
 price = 9000
 CG.UI.Refresh(false)
 assert(CG.UI.status.text:find("VENDOR PAYS MORE"), "Expected loss warning")
+assert(CG.UI.summary.text:find("-0g 14s 50c", 1, true),
+    "Compact row must show loss without opening details")
 price = 20000
+CG.UI.detailsToggle.scripts.OnClick()
+assert(CG.db.panelMode == "details" and createdFooter.height == 200,
+    "Breakdown mode should use at most 200px")
+assert(CG.UI.detailsSection:IsShown() and not CG.UI.undercutSection:IsShown(),
+    "Only Breakdown section may be visible")
+assert(list.points[3][5] == 208, "Details should reserve exactly 208px")
 CG.UI.slider:SetValue(100)
 assert(CG.db.minimumProfit == 100, "Slider should change saved target")
 assert(CG.UI.status.text:find("BELOW YOUR 100%% TARGET"), "Expected below-target state")
 CG.UI.reset.scripts.OnClick()
 assert(CG.db.minimumProfit == 50, "Reset should restore 50%")
 
--- UnderCut options expand INSIDE the native Sell tab, never a pop-out.
-assert(not CG.UI.undercutSection:IsShown(), "Undercut settings must initially be compact")
+-- Undercut is an alternative in-tab view, not another stacked section.
 CG.UI.undercutToggle.scripts.OnClick()
-assert(CG.db.undercutExpanded, "Expander should save state")
-assert(createdFooter.height == 313, "Expanded footer must reserve internal space")
-assert(list.points[3][5] == 321, "Results must move up without overlap")
-assert(CG.UI.undercutSection:IsShown(), "Native AH child settings should be visible")
+assert(CG.db.panelMode == "undercut", "Undercut view should persist")
+assert(createdFooter.height == 206, "Undercut view must be at most 206px")
+assert(list.points[3][5] == 214, "Native list reserved room for undercut only")
+assert(CG.UI.undercutSection:IsShown(), "Undercut section must show")
+assert(not CG.UI.detailsSection:IsShown(), "Breakdown and Undercut must not stack")
 local money = CG.UI.undercutCoins
 money.gold:SetText("0")
 money.silver:SetText("2")
@@ -161,8 +176,8 @@ assert(price == 19795, "Explicit Apply must not raise price unexpectedly")
 CG.UI.undercutAuto:SetChecked(false)
 CG.UI.undercutAuto.scripts.OnClick(CG.UI.undercutAuto)
 CG.UI.undercutToggle.scripts.OnClick()
-assert(not CG.db.undercutExpanded and createdFooter.height == 180)
-assert(list.points[3][5] == 188, "Collapsing must give native result list its space back")
+assert(CG.db.panelMode == "compact" and createdFooter.height == 76)
+assert(list.points[3][5] == 84, "Closing undercut restores compact listing space")
 price = 20000
 CG.db.enabled = false
 CG.UI.Refresh(true)
@@ -175,7 +190,7 @@ end
 
 CG.db.enabled = true
 CG.UI.Refresh(true)
-assert(list.points[3][5] == 188, "Reenable must redock")
+assert(list.points[3][5] == 84, "Reenable must redock compact")
 commodity:Hide()
 regular:Hide() -- AH Buy tab
 CG.UI.Refresh(true)
@@ -186,9 +201,9 @@ regular:Show() -- Regular item Sell form
 CG.UI.Refresh(true)
 assert(createdFooter:IsShown(), "Must show again on item Sell form")
 assert(CG.UI.rows.net.text == "1g 90s 00c")
-assert(list.points[3][5] == 188, "Must redock on tab change")
+assert(list.points[3][5] == 84, "Must redock compact on tab change")
 house:Hide() -- Auction House closed
 CG.UI.Refresh(true)
 assert(not createdFooter:IsShown(), "No floating footer after AH closes")
 assert(list.points[3][5] == 0, "Must restore original list layout on close")
-print("PASS: inline AH Sell footer, item/commodity, warnings, slider, tab transitions, anchor restoration")
+print("PASS: compact 76px AH footer, alternate details/undercut, price safety, mode and native anchor restoration")
